@@ -7,12 +7,14 @@ on:
       - "v*"
     paths-ignore:
       - "**.md"
+      - "docs/**"
       - "LICENSE"
       - "preview_*.png"
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
+      - "docs/**"
       - "LICENSE"
       - "preview_*.png"
   workflow_dispatch:

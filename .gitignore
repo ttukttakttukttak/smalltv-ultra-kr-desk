@@ -5,3 +5,4 @@ __pycache__/
 preview_clock.png
 .DS_Store
 Thumbs.db
+release/
