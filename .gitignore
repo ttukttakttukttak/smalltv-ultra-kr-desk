@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+preview_clock.png
+.DS_Store
+Thumbs.db

@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmallTV-Ultra 커스텀 설정</title>
+<style>
+:root{--bg:#0b0e14;--card:#151b26;--bd:#243044;--tx:#e2e8f0;--mu:#94a3b8;--ac:#38bdf8;--ok:#4ade80;--er:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.wrap{max-width:780px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+h1{font-size:19px;margin:0;color:#fff}
+.badge{font-size:12px;background:#1e293b;border:1px solid var(--bd);padding:4px 10px;border-radius:99px;color:var(--ac)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.st b{display:block;font-size:11px;color:var(--mu);margin-bottom:2px}
+.st span{font-size:15px;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--card);color:var(--mu);border:1px solid var(--bd);padding:8px 13px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px}
+.tab.on{background:var(--ac);color:#06121d;border-color:var(--ac)}
+.pane{display:none;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.pane.on{display:block}
+h2{font-size:15px;margin:0 0 10px;color:#fff}
+h3{font-size:13px;margin:14px 0 8px;color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:8px 10px;background:#0f141e;border:1px solid var(--bd);border-radius:8px;color:#fff;font-size:13px}
+input[type=color]{width:48px;height:34px;border:1px solid var(--bd);border-radius:6px;background:#0f141e;padding:2px;cursor:pointer}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx);cursor:pointer;margin:6px 0}
+.btn{background:var(--ac);color:#06121d;border:0;padding:9px 15px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
+.btn.sec{background:#1e293b;color:var(--tx);border:1px solid var(--bd)}
+.btn.red{background:#7f1d1d;color:#fecaca}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{font-size:12px;background:#0f141e;border:1px solid var(--bd);color:var(--tx);padding:4px 9px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--ac);color:var(--ac)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.tbtn{background:#0f141e;border:1px solid var(--bd);color:var(--tx);padding:10px 8px;border-radius:10px;cursor:pointer;text-align:left;transition:.15s}
+.tbtn b{display:block;font-size:13px;margin-bottom:2px}
+.tbtn small{font-size:11px;color:var(--mu)}
+.tbtn.on{border-color:var(--ac);background:#122436;color:#fff}
+.tbtn.on small{color:var(--ac)}
+.flist{margin-top:8px;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.fitem{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:13px;gap:8px;flex-wrap:wrap}
+.fitem:last-child{border-bottom:0}
+.muted{font-size:12px;color:var(--mu)}
+#toast{position:fixed;bottom:16px;right:16px;background:#1e293b;border:1px solid var(--ac);color:#fff;padding:10px 15px;border-radius:10px;font-size:13px;display:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+canvas.prev{background:#0b0e14;border:1px solid var(--bd);border-radius:10px;max-width:100%}
+hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SmallTV-Ultra 커스텀 시계</h1>
+    <div class="row">
+      <button class="btn sec" onclick="forceView(0)">시계 보기</button>
+      <button class="btn sec" onclick="forceView(1)">NAS 보기</button>
+      <span class="badge" id="devBadge">연결 중...</span>
+    </div>
+  </header>
+
+  <div class="status">
+    <div class="st"><b>현재 시각 (KST)</b><span id="stTime">--:--:--</span></div>
+    <div class="st"><b>날씨</b><span id="stWx">-</span></div>
+    <div class="st"><b>NAS 서버</b><span id="stNas">0대</span></div>
+    <div class="st"><b>메모리 / 저장공간</b><span id="stMem">-</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="pClock">시계 · 색상</button>
+    <button class="tab" data-t="pFont">폰트 커스텀</button>
+    <button class="tab" data-t="pWx">날씨 · NTP</button>
+    <button class="tab" data-t="pNas">NAS 모니터</button>
+    <button class="tab" data-t="pSys">화면 · Wi-Fi · OTA</button>
+  </div>
+
+  <!-- 1. 시계 · 색상 -->
+  <section class="pane on" id="pClock">
+    <h2>화면 테마 선택 (클릭 즉시 전환)</h2>
+    <div class="tgrid" id="themeGrid">
+      <button class="tbtn" data-th="0" onclick="pickTheme(0)"><b>1. 오늘 날씨 시계</b><small>대형 시계 + 오늘 날씨 상세 카드</small></button>
+      <button class="tbtn" data-th="1" onclick="pickTheme(1)"><b>2. 시간대별 4시간 예보</b><small>현재·최저·최고 + 향후 4시간 예보</small></button>
+      <button class="tbtn" data-th="2" onclick="pickTheme(2)"><b>3. 미니멀 시계</b><small>깔끔한 중앙 시계 + 한 줄 날씨</small></button>
+    </div>
+    <div style="background:#0f141e;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:12px">
+      <div class="row" style="justify-content:space-between">
+        <label class="ck" style="margin:0"><input type="checkbox" id="themeAuto"> <b>선택한 테마 자동 순환</b></label>
+        <div class="row"><span class="muted">전환 간격(초)</span><input type="number" id="themeSec" min="5" max="600" style="width:74px"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="ck" style="margin:0"><input type="checkbox" id="tm0"> 1.오늘 날씨</label>
+        <label class="ck" style="margin:0"><input type="checkbox" id="tm1"> 2.시간대별 4시간</label>
+        <label class="ck" style="margin:0"><input type="checkbox" id="tm2"> 3.미니멀 시계</label>
+      </div>
+    </div>
+
+    <h2>시계 표시 및 색상 테마</h2>
+    <div class="row">
+      <label class="ck"><input type="checkbox" id="use24h"> 24시간 형식 (해제 시 오전/오후)</label>
+      <label class="ck"><input type="checkbox" id="showSeconds"> 초(:SS) 표시</label>
+    </div>
+    <h3>빠른 테마 프리셋</h3>
+    <div class="chips">
+      <button class="chip" onclick="applyTheme('#0B0E14','#151B26','#FFFFFF','#38BDF8','#CBD5E1','#38BDF8','#FACC15')">미드나잇 블루</button>
+      <button class="chip" onclick="applyTheme('#000000','#121212','#FFFFFF','#4ADE80','#D1D5DB','#4ADE80','#FBBF24')">퓨어 OLED 블랙</button>
+      <button class="chip" onclick="applyTheme('#FFFFFF','#E2E8F0','#0F172A','#0284C7','#475569','#0284C7','#D97706')">퓨어 화이트</button>
+      <button class="chip" onclick="applyTheme('#0A1412','#122420','#ECFEFF','#2DD4BF','#99F6E4','#2DD4BF','#FDE047')">에메랄드</button>
+      <button class="chip" onclick="applyTheme('#16100A','#241A10','#FEF3C7','#FB923C','#FDE68A','#F59E0B','#F97316')">앰버 레트로</button>
+      <button class="chip" onclick="applyTheme('#140C1C','#221530','#F5F3FF','#C084FC','#DDD6FE','#E879F9','#FDE047')">네온 퍼플</button>
+    </div>
+    <div class="grid">
+      <div><label>배경색</label><div class="row"><input type="color" id="colorBg"><input type="text" id="colorBgT" style="width:95px"></div></div>
+      <div><label>날씨 카드 배경</label><div class="row"><input type="color" id="colorCard"><input type="text" id="colorCardT" style="width:95px"></div></div>
+      <div><label>시:분 색상</label><div class="row"><input type="color" id="colorClock"><input type="text" id="colorClockT" style="width:95px"></div></div>
+      <div><label>초 색상</label><div class="row"><input type="color" id="colorSec"><input type="text" id="colorSecT" style="width:95px"></div></div>
+      <div><label>날짜 색상</label><div class="row"><input type="color" id="colorDate"><input type="text" id="colorDateT" style="width:95px"></div></div>
+      <div><label>강조(지역) 색상</label><div class="row"><input type="color" id="colorAccent"><input type="text" id="colorAccentT" style="width:95px"></div></div>
+      <div><label>현재 온도 색상</label><div class="row"><input type="color" id="colorTemp"><input type="text" id="colorTempT" style="width:95px"></div></div>
+    </div>
+    <hr>
+    <button class="btn" onclick="saveCfg()">설정 저장 및 즉시 적용</button>
+  </section>
+
+  <!-- 2. 폰트 커스텀 -->
+  <section class="pane" id="pFont">
+    <h2>적용할 폰트 선택</h2>
+    <div class="grid">
+      <div><label>시:분:초 시계 폰트 (48px 권장)</label><select id="clockFont"></select></div>
+      <div><label>초(:SS) 별도 폰트 (비우면 시:분과 동일)</label><select id="secFont"></select></div>
+      <div><label>한글 날짜 · 날씨 · UI 폰트 (18px 권장)</label><select id="uiFont"></select></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn" onclick="saveCfg()">폰트 적용</button></div>
+
+    <hr>
+    <h2>브라우저에서 TTF / OTF 폰트 바로 변환 · 업로드</h2>
+    <p class="muted">PC의 아무 .ttf / .otf / .woff2 폰트를 선택하면 브라우저가 필요한 한글·숫자만 뽑아 가벼운 .vlw 파일로 변환해 시계에 올립니다. (현재 지역명 글자 자동 포함!)</p>
+    <div class="grid">
+      <div><label>1. 폰트 파일 (.ttf / .otf / .woff2)</label><input type="file" id="ttfFile" accept=".ttf,.otf,.woff,.woff2"></div>
+      <div><label>2. 용도 선택</label>
+        <select id="ttfRole" onchange="onRoleChange()">
+          <option value="clock">시계 시:분:초용 (0-9:, 48px 균일폭)</option>
+          <option value="sec">초(:SS) 별도용 (0-9:, 48px)</option>
+          <option value="ui" selected>한글 날짜·날씨·UI용 (18px)</option>
+        </select>
+      </div>
+      <div><label>3. 폰트 크기 (px)</label><input type="number" id="ttfSize" value="18" min="12" max="64"></div>
+      <div><label>4. 저장 이름 (영문/숫자)</label><input type="text" id="ttfName" placeholder="myfont"></div>
+    </div>
+    <div style="margin-top:8px">
+      <label>추가 포함할 글자 (선택: 원하는 특수 지역명/단어가 있으면 입력)</label>
+      <input type="text" id="ttfExtra" placeholder="예: 강남구 역삼동 우리집">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec" onclick="previewTtf()">미리보기</button>
+      <button class="btn" id="btnConvUp" onclick="convertAndUpload()">변환 후 시계에 업로드</button>
+      <span class="muted" id="convMsg"></span>
+    </div>
+    <div style="margin-top:10px"><canvas id="fontPrev" class="prev" width="360" height="84"></canvas></div>
+
+    <hr>
+    <h3>이미 만들어진 .vlw 파일 직접 업로드 (fonts_presets 폴더 등)</h3>
+    <div class="row">
+      <input type="file" id="vlwFile" accept=".vlw">
+      <button class="btn sec" onclick="uploadRawVlw()">.vlw 업로드</button>
+    </div>
+
+    <h3>시계에 저장된 커스텀 폰트 목록</h3>
+    <div class="flist" id="fontList"></div>
+  </section>
+
+  <!-- 3. 날씨 · NTP -->
+  <section class="pane" id="pWx">
+    <h2>날씨 설정 (기상청 APIHub / Open-Meteo)</h2>
+    <label class="ck"><input type="checkbox" id="wxEnabled"> 날씨 표시 사용</label>
+    <div class="grid" style="margin-bottom:10px">
+      <div><label>날씨 데이터 출처</label>
+        <select id="wxProvider" onchange="toggleWxProvider()">
+          <option value="kma">기상청 APIHub (국내 공식 실황·예보, 추천)</option>
+          <option value="openmeteo">Open-Meteo (API 키 불필요)</option>
+        </select>
+      </div>
+      <div id="boxOmModel"><label>Open-Meteo 기상 모델</label>
+        <select id="wxModel">
+          <option value="auto">자동 (기본)</option>
+          <option value="ecmwf_ifs025">ECMWF 유럽모델 (국내 체감 근접)</option>
+        </select>
+      </div>
+      <div id="boxKmaKey" style="display:none"><label>기상청 APIHub 인증키 (authKey) <span id="kmaKeyBadge" class="muted"></span></label>
+        <input type="password" id="kmaKey" placeholder="apihub.kma.go.kr 발급 키 붙여넣기">
+      </div>
+    </div>
+    <p class="muted" id="kmaHelp" style="display:none;margin-top:0">
+      <b>기상청 키 발급:</b> <code>apihub.kma.go.kr</code> 가입 → 마이페이지 인증키 복사 → <b>API 활용신청</b>에서 <code>동네예보(초단기실황·단기예보)</code> 신청 후 위 칸에 입력! 위도/경도를 넣으면 기상청 격자(nx,ny)로 자동 변환됩니다.
+    </p>
+    <h3>지역 검색 (동·읍·면·시·구)</h3>
+    <div class="row" style="margin-bottom:8px">
+      <input type="text" id="locQuery" placeholder="예: 강남구 역삼동, 해운대구, OO시 OO동" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')searchLoc()">
+      <button class="btn sec" id="btnLocSearch" onclick="searchLoc()">지역 검색</button>
+    </div>
+    <div class="flist" id="locResults" style="display:none;margin-bottom:10px"></div>
+    <div class="chips">
+      <button class="chip" onclick="setLoc('서울특별시','37.5665','126.9780')">서울</button>
+      <button class="chip" onclick="setLoc('부산광역시','35.1796','129.0756')">부산</button>
+      <button class="chip" onclick="setLoc('대구광역시','35.8714','128.6014')">대구</button>
+      <button class="chip" onclick="setLoc('인천광역시','37.4563','126.7052')">인천</button>
+      <button class="chip" onclick="setLoc('광주광역시','35.1595','126.8526')">광주</button>
+      <button class="chip" onclick="setLoc('대전광역시','36.3504','127.3845')">대전</button>
+      <button class="chip" onclick="setLoc('울산광역시','35.5384','129.3114')">울산</button>
+      <button class="chip" onclick="setLoc('제주시','33.4996','126.5312')">제주</button>
+    </div>
+    <div class="grid">
+      <div><label>표시 지역명 (한글)</label><input type="text" id="wxLocation" oninput="checkLocGlyphs()"></div>
+      <div><label>위도 (Latitude)</label><input type="text" id="wxLat"></div>
+      <div><label>경도 (Longitude)</label><input type="text" id="wxLon"></div>
+      <div><label>갱신 주기 (분)</label><input type="number" id="wxIntervalMin" min="3" max="120"></div>
+    </div>
+    <div id="locFontWarn" style="display:none;margin-top:8px;padding:10px;border-radius:8px;background:#2a1f0b;border:1px solid #f59e0b;font-size:12px;color:#fde68a">
+      <div id="locFontWarnText"></div>
+      <button class="chip" style="margin-top:6px;border-color:#f59e0b;color:#fde68a" onclick="openTab('pFont')">→ 폰트 커스텀 탭으로 이동</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="saveCfg()">날씨 설정 저장</button>
+      <button class="btn sec" onclick="refreshWx()">지금 날씨 새로고침</button>
+    </div>
+
+    <hr>
+    <h2>시간 서버 (NTP · 한국표준과학연구원 KRISS 1차)</h2>
+    <div class="grid">
+      <div><label>1차 NTP 서버</label><input type="text" id="ntp1"></div>
+      <div><label>2차 NTP 서버</label><input type="text" id="ntp2"></div>
+      <div><label>3차 NTP 서버</label><input type="text" id="ntp3"></div>
+    </div>
+    <p class="muted">시간대는 한국 표준시(KST, UTC+9) 고정이며 중국 NTP 서버를 거치지 않습니다.</p>
+    <button class="btn" onclick="saveCfg()">NTP 설정 저장</button>
+  </section>
+
+  <!-- 4. NAS 모니터 -->
+  <section class="pane" id="pNas">
+    <h2>NAS / 서버 모니터링 (MyHostinfo 호환 · UDP 4210/4211)</h2>
+    <p class="muted">NAS/리눅스/Windows 서버에서 <code>MyHostinfo</code>의 <code>hostinfo_serial.py --broadcast</code>를 실행하면 자동으로 탐지되어 CPU·RAM·디스크·Docker·Proxmox 상태를 표시합니다. 서버가 꺼져 있으면 자동으로 시계·날씨만 표시됩니다.</p>
+    <div class="grid">
+      <div><label>표시 모드</label>
+        <select id="nasMode">
+          <option value="1">자동 전환 (NAS 수신 시 시계↔NAS 순환)</option>
+          <option value="0">시계·날씨 전용 (NAS 끄기)</option>
+          <option value="2">NAS 모니터 우선</option>
+        </select>
+      </div>
+      <div><label>표시할 서버 (all = 전체)</label><input type="text" id="nasFilter" placeholder="all"></div>
+      <div><label>시계 화면 유지 (초)</label><input type="number" id="nasClockSec" min="3" max="120"></div>
+      <div><label>서버 정보 유지 (초)</label><input type="number" id="nasHostSec" min="3" max="60"></div>
+      <div><label>Docker/VM 목록 유지 (초)</label><input type="number" id="nasListSec" min="3" max="60"></div>
+      <div><label>직접 알림 보낼 서버 IP (쉼표 구분, 선택)</label><input type="text" id="nasTargets" placeholder="예: 192.168.55.10"></div>
+    </div>
+    <label class="ck" style="margin-top:8px"><input type="checkbox" id="nasShowList"> Docker / Proxmox 컨테이너 목록 페이지 표시 (해제 시 요약 D 51/51만 표시)</label>
+    <div style="margin-top:10px"><button class="btn" onclick="saveCfg()">NAS 설정 저장</button></div>
+    <h3>현재 수신 중인 NAS 서버</h3>
+    <div class="flist" id="nasList"><div class="fitem muted">수신 중인 서버가 없습니다.</div></div>
+  </section>
+
+  <!-- 5. 화면 · Wi-Fi · OTA -->
+  <section class="pane" id="pSys">
+    <h2>화면 밝기 · 회전 · 야간 모드</h2>
+    <div class="grid">
+      <div>
+        <label>화면 밝기: <b id="brtVal">80</b>%</label>
+        <input type="range" id="brightness" min="1" max="100" oninput="document.getElementById('brtVal').textContent=this.value">
+      </div>
+      <div>
+        <label>화면 회전</label>
+        <select id="rotation">
+          <option value="0">0° (기본 정방향)</option>
+          <option value="1">90°</option>
+          <option value="2">180° (뒤집기)</option>
+          <option value="3">270°</option>
+        </select>
+      </div>
+      <div>
+        <label>패널 색상 순서 (빨강↔파랑 보정)</label>
+        <select id="colorBgr">
+          <option value="1">BGR (SmallTV-Ultra 기본)</option>
+          <option value="0">RGB (일부 패널용)</option>
+        </select>
+      </div>
+    </div>
+    <label class="ck"><input type="checkbox" id="nightEnabled"> 야간 저밝기 모드 사용</label>
+    <div class="grid">
+      <div><label>야간 시작 시 (0~23)</label><input type="number" id="nightStart" min="0" max="23"></div>
+      <div><label>야간 종료 시 (0~23)</label><input type="number" id="nightEnd" min="0" max="23"></div>
+      <div><label>야간 밝기 (%)</label><input type="number" id="nightBrightness" min="1" max="100"></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn" onclick="saveCfg()">화면 설정 적용</button></div>
+
+    <hr>
+    <h2>Wi-Fi 및 OTA 보안</h2>
+    <div class="grid">
+      <div><label>Wi-Fi 이름 (SSID, 2.4GHz)</label><input type="text" id="wifiSsid" placeholder="비워두면 현재 Wi-Fi 유지"></div>
+      <div><label>Wi-Fi 비밀번호 (변경 시만 입력)</label><input type="password" id="wifiPass" placeholder="변경하지 않으려면 비움"></div>
+      <div><label>ArduinoOTA 비밀번호 (선택)</label><input type="password" id="otaPass" placeholder="포트 8266 OTA 비밀번호"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="saveCfg(true)">Wi-Fi 저장 후 재부팅</button>
+      <button class="btn sec" onclick="rebootDev()">기기 재부팅</button>
+      <button class="btn red" onclick="resetDev()">설정 초기화</button>
+    </div>
+
+    <hr>
+    <h2>펌웨어 무선 업데이트 (Web OTA)</h2>
+    <p class="muted">새 커스텀 <code>firmware.bin</code>을 올리거나, 순정 펌웨어(<code>SmallTV-Ultra V9.0.50 .bin</code>)로 되돌릴 수 있습니다.</p>
+    <form method="POST" action="/update" enctype="multipart/form-data" class="row">
+      <input type="file" name="firmware" accept=".bin,.bin.gz" required>
+      <button class="btn" type="submit">펌웨어 업데이트 시작</button>
+    </form>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CLOCK_CHARS = "0123456789:.-°";
+const SEC_CHARS = "0123456789:";
+const UI_BASE = (()=>{let s="";for(let c=32;c<127;c++)s+=String.fromCharCode(c);return s+"°·가강개거건결경계고공관광구군금기김길꺼끊나남날내너년노논눈는능다달당대덕도동됨들등라람래러력령로록률리림마만많맑망매먼면명모목무문물미밀바박밤방배버별병보복봉부북분불비빈사산상새서석선설성세소속송수순습시신실심아안암양어업여연영예오옥온완용우운울원월위유율읍응의이인일임자작잔장재저적전점정제조종좌주준중증지진질집차창천철청체초추충취치칠탄태택터통특파판평포표풍하학한함합해현호화확환황효후흐흥";})();
+
+let cfg = {}, fonts = [];
+
+function toast(msg, isErr=false){
+  const t=$('toast'); t.textContent=msg; t.style.borderColor=isErr?'#f87171':'#38bdf8';
+  t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none',3200);
+}
+
+function openTab(tabId){
+  document.querySelectorAll('.tab,.pane').forEach(e=>e.classList.remove('on'));
+  const btn=document.querySelector(`.tab[data-t="${tabId}"]`);
+  if(btn) btn.classList.add('on');
+  if($(tabId)) $(tabId).classList.add('on');
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.t));
+
+['colorBg','colorCard','colorClock','colorSec','colorDate','colorAccent','colorTemp'].forEach(k=>{
+  $(k).oninput=()=>$(k+'T').value=$(k).value.toUpperCase();
+  $(k+'T').onchange=()=>{if(/^#[0-9a-fA-F]{6}$/.test($(k+'T').value))$(k).value=$(k+'T').value;};
+});
+
+function applyTheme(bg,card,clk,sec,dt,ac,tmp){
+  const m={colorBg:bg,colorCard:card,colorClock:clk,colorSec:sec,colorDate:dt,colorAccent:ac,colorTemp:tmp};
+  for(const k in m){$(k).value=m[k];$(k+'T').value=m[k];}
+}
+
+function checkLocGlyphs(){
+  const box=$('locFontWarn'), txt=$('locFontWarnText');
+  if(!box || cfg.uiFont){if(box)box.style.display='none';return;}
+  const val=$('wxLocation').value||'';
+  const miss=[...new Set([...val].filter(ch=>ch!==' ' && !UI_BASE.includes(ch)))];
+  if(!miss.length){box.style.display='none';return;}
+  txt.textContent=`⚠️ '${miss.join(', ')}' 글자는 기본 내장 폰트에 없어 시계에서 □로 보일 수 있습니다. [폰트 커스텀] 탭에서 PC의 한글 폰트(.ttf)를 1번 변환·업로드하면 현재 지역명 글자가 자동으로 포함됩니다.`;
+  box.style.display='block';
+}
+function setLoc(name,lat,lon){$('wxLocation').value=name;$('wxLat').value=lat;$('wxLon').value=lon;checkLocGlyphs();}
+
+async function searchLoc(){
+  const q = $('locQuery').value.trim();
+  if(!q){toast('검색할 지역명을 입력하세요',true);return;}
+  const btn=$('btnLocSearch'), box=$('locResults');
+  btn.disabled=true; box.style.display='block';
+  box.innerHTML='<div class="fitem muted">검색 중...</div>';
+  try{
+    let items=[];
+    // 1) OpenStreetMap Nominatim (supports Korean 시/군/구/동/읍/면)
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?countrycodes=kr&format=json&accept-language=ko&addressdetails=1&limit=6&q='+encodeURIComponent(q));
+      if(r.ok){
+        const arr=await r.json();
+        items=arr.map(x=>{
+          const a=x.address||{};
+          const p1=a.city||a.county||a.province||a.state||'';
+          const p2=a.quarter||a.suburb||a.neighbourhood||a.town||a.village||a.borough||'';
+          let shortName=(p1&&p2&&p1!==p2)?`${p1} ${p2}`:(p2||p1||x.name||q);
+          shortName=shortName.replace(/대한민국\s*/,'').trim();
+          return {shortName, full:x.display_name, lat:(+x.lat).toFixed(4), lon:(+x.lon).toFixed(4)};
+        });
+      }
+    }catch(e){}
+    // 2) Fallback: Open-Meteo Geocoding API
+    if(!items.length){
+      const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?language=ko&count=6&name='+encodeURIComponent(q));
+      if(r.ok){
+        const d=await r.json();
+        items=(d.results||[]).map(x=>({
+          shortName:x.name,
+          full:[x.country,x.admin1,x.admin2,x.name].filter(Boolean).join(' '),
+          lat:(+x.latitude).toFixed(4), lon:(+x.longitude).toFixed(4)
+        }));
+      }
+    }
+    if(!items.length){
+      box.innerHTML='<div class="fitem muted">검색 결과가 없습니다. 시/구/동 이름을 띄어 써보세요 (예: 서울 강남구)</div>';
+      return;
+    }
+    box.innerHTML='';
+    items.forEach(it=>{
+      const row=document.createElement('div'); row.className='fitem';
+      row.innerHTML=`<span><b>${it.shortName}</b> <span class="muted">(${it.lat}, ${it.lon})</span><br><span class="muted">${it.full}</span></span>
+        <button class="btn sec" style="padding:5px 10px;font-size:12px">선택</button>`;
+      row.querySelector('button').onclick=()=>{
+        setLoc(it.shortName, it.lat, it.lon);
+        box.style.display='none';
+        toast(`선택됨: ${it.shortName} (아래 [날씨 설정 저장]을 눌러 적용)`);
+      };
+      box.appendChild(row);
+    });
+  }catch(e){
+    box.innerHTML='<div class="fitem muted">검색 실패: 인터넷 연결을 확인하세요</div>';
+  }finally{btn.disabled=false;}
+}
+
+async function loadAll(){
+  try{
+    const [cRes, fRes, sRes] = await Promise.all([
+      fetch('/api/config').then(r=>r.json()),
+      fetch('/api/fonts').then(r=>r.json()),
+      fetch('/api/status').then(r=>r.json())
+    ]);
+    cfg = cRes; fonts = fRes.fonts || [];
+    fillForm(); renderFonts(); renderStatus(sRes);
+  }catch(e){toast('불러오기 실패: '+e,true);}
+}
+
+function updateThemeButtons(idx){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('on', +b.dataset.th===idx));
+}
+async function pickTheme(idx){
+  cfg.theme=idx; cfg.themeAuto=false; $('themeAuto').checked=false;
+  updateThemeButtons(idx);
+  try{
+    await fetch('/api/theme?t='+idx,{method:'POST'});
+    toast('테마 변경 완료!');
+  }catch(e){toast('테마 변경 실패',true);}
+}
+
+function toggleWxProvider(){
+  const isKma = $('wxProvider').value === 'kma';
+  $('boxKmaKey').style.display = isKma ? 'block' : 'none';
+  $('kmaHelp').style.display = isKma ? 'block' : 'none';
+  $('boxOmModel').style.display = isKma ? 'none' : 'block';
+}
+
+function fillForm(){
+  ['use24h','showSeconds','wxEnabled','nightEnabled','themeAuto','nasShowList'].forEach(k=>$(k).checked=!!cfg[k]);
+  const mask = cfg.themeMask ?? 7;
+  for(let i=0;i<3;i++) $('tm'+i).checked = !!(mask & (1<<i));
+  updateThemeButtons(cfg.theme??1);
+  ['themeSec','wxProvider','wxModel','wxLocation','wxLat','wxLon','wxIntervalMin','ntp1','ntp2','ntp3','nasMode','nasFilter','nasClockSec','nasHostSec','nasListSec','nasTargets','rotation','brightness','nightStart','nightEnd','nightBrightness','wifiSsid'].forEach(k=>{
+    if($(k)&&cfg[k]!==undefined)$(k).value=cfg[k];
+  });
+  $('kmaKeyBadge').textContent = cfg.hasKmaKey ? '(저장됨)' : '(미등록)';
+  toggleWxProvider();
+  checkLocGlyphs();
+  $('colorBgr').value = (cfg.colorBgr === false) ? '0' : '1';
+  $('brtVal').textContent=cfg.brightness||80;
+  ['colorBg','colorCard','colorClock','colorSec','colorDate','colorAccent','colorTemp'].forEach(k=>{
+    if(cfg[k]){$(k).value=cfg[k];$(k+'T').value=cfg[k];}
+  });
+}
+
+function renderFonts(){
+  const sels=['clockFont','secFont','uiFont'];
+  sels.forEach(id=>{
+    const s=$(id); s.innerHTML='<option value="">기본 내장 폰트 (Pretendard)</option>';
+    fonts.forEach(f=>{
+      const o=document.createElement('option');
+      o.value=f.path; o.textContent=`${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+      s.appendChild(o);
+    });
+    s.value=cfg[id]||'';
+  });
+  const fl=$('fontList');
+  if(!fonts.length){fl.innerHTML='<div class="fitem muted">업로드된 커스텀 폰트가 없습니다. 위에서 .ttf 또는 .vlw를 올려보세요.</div>';return;}
+  fl.innerHTML='';
+  fonts.forEach(f=>{
+    const d=document.createElement('div'); d.className='fitem';
+    d.innerHTML=`<span><b>${f.name}</b> <span class="muted">(${(f.size/1024).toFixed(1)} KB)</span></span>
+      <span class="row">
+        <button class="chip" onclick="useFontSlot('clockFont','${f.path}')">시계</button>
+        <button class="chip" onclick="useFontSlot('secFont','${f.path}')">초·온도</button>
+        <button class="chip" onclick="useFontSlot('uiFont','${f.path}')">한글UI</button>
+        <button class="btn red" style="padding:4px 9px;font-size:12px" onclick="delFont('${f.path}')">삭제</button>
+      </span>`;
+    fl.appendChild(d);
+  });
+}
+
+function useFontSlot(slot,path){$(slot).value=path;saveCfg();}
+
+function renderStatus(s){
+  $('devBadge').textContent=`${s.host} · ${s.ip}`;
+  $('stTime').textContent=s.time||'동기화 중';
+  $('stWx').textContent=s.wxValid?`${s.wxTemp.toFixed(1)}° ${s.wxDesc} (${s.wxProvider==='kma'?'기상청':'OM'})`:(s.wxError||'대기 중');
+  const nh=s.nas||[];
+  $('stNas').textContent=`${nh.length}대 연결`;
+  $('stMem').textContent=`RAM ${(s.freeHeap/1024).toFixed(0)}K / FS ${(s.fsFree/1024).toFixed(0)}K`;
+  const nl=$('nasList');
+  if(!nh.length){nl.innerHTML='<div class="fitem muted">수신 중인 서버가 없습니다. (UDP 4210 대기 중)</div>';return;}
+  nl.innerHTML=nh.map(h=>`<div class="fitem"><b>${h.name}</b><span class="muted">${h.ageSec}초 전 수신 · 목록 ${h.pages}쪽</span></div>`).join('');
+}
+
+async function pollStatus(){
+  try{const s=await fetch('/api/status').then(r=>r.json());renderStatus(s);}catch(e){}
+}
+
+async function saveCfg(andReboot=false){
+  let tmask=0; for(let i=0;i<3;i++) if($('tm'+i).checked) tmask|=(1<<i);
+  const body={
+    theme: cfg.theme??1, themeAuto:$('themeAuto').checked, themeMask:tmask||2, themeSec:+$('themeSec').value||15,
+    use24h:$('use24h').checked, showSeconds:$('showSeconds').checked,
+    wxEnabled:$('wxEnabled').checked, wxProvider:$('wxProvider').value, wxModel:$('wxModel').value,
+    wxLocation:$('wxLocation').value,
+    wxLat:$('wxLat').value, wxLon:$('wxLon').value, wxIntervalMin:+$('wxIntervalMin').value,
+    ntp1:$('ntp1').value, ntp2:$('ntp2').value, ntp3:$('ntp3').value,
+    nasMode:+$('nasMode').value, nasShowList:$('nasShowList').checked, nasFilter:$('nasFilter').value,
+    nasClockSec:+$('nasClockSec').value, nasHostSec:+$('nasHostSec').value,
+    nasListSec:+$('nasListSec').value, nasTargets:$('nasTargets').value,
+    rotation:+$('rotation').value, colorBgr:$('colorBgr').value==='1', brightness:+$('brightness').value,
+    nightEnabled:$('nightEnabled').checked, nightStart:+$('nightStart').value,
+    nightEnd:+$('nightEnd').value, nightBrightness:+$('nightBrightness').value,
+    clockFont:$('clockFont').value, secFont:$('secFont').value, uiFont:$('uiFont').value,
+    colorBg:$('colorBgT').value, colorCard:$('colorCardT').value,
+    colorClock:$('colorClockT').value, colorSec:$('colorSecT').value,
+    colorDate:$('colorDateT').value, colorAccent:$('colorAccentT').value, colorTemp:$('colorTempT').value,
+    wifiSsid:$('wifiSsid').value
+  };
+  if($('wifiPass').value) body.wifiPass=$('wifiPass').value;
+  if($('otaPass').value) body.otaPass=$('otaPass').value;
+  if($('kmaKey').value) body.kmaKey=$('kmaKey').value;
+  try{
+    const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error(await r.text());
+    toast('저장 완료!');
+    if(andReboot){await fetch('/api/reboot',{method:'POST'});toast('재부팅 중...');}
+    else loadAll();
+  }catch(e){toast('저장 실패: '+e,true);}
+}
+
+async function refreshWx(){
+  toast('날씨 새로고침 중...');
+  const r=await fetch('/api/weather/refresh',{method:'POST'}).then(r=>r.json());
+  toast(r.ok?'날씨 갱신 완료!':'날씨 갱신 실패: '+(r.error||''),!r.ok);
+  pollStatus();
+}
+
+async function forceView(v){await fetch('/api/view?v='+v,{method:'POST'});}
+async function rebootDev(){if(confirm('재부팅할까요?')){await fetch('/api/reboot',{method:'POST'});toast('재부팅 중...');}}
+async function resetDev(){if(confirm('모든 설정을 초기화할까요?')){await fetch('/api/reset',{method:'POST'});toast('초기화 후 재부팅 중...');}}
+async function delFont(path){
+  if(!confirm('이 폰트를 삭제할까요?')) return;
+  await fetch('/api/fonts/delete?path='+encodeURIComponent(path),{method:'POST'});
+  toast('삭제됨'); loadAll();
+}
+
+function onRoleChange(){
+  const r=$('ttfRole').value;
+  $('ttfSize').value = r==='ui'?18:48;
+}
+
+// --- In-Browser TTF/OTF -> TFT_eSPI VLW v11 Converter ---
+let loadedFace = null, loadedFileName = '';
+async function ensureFontLoaded(){
+  const f=$('ttfFile').files[0];
+  if(!f) throw new Error('먼저 .ttf 또는 .otf 파일을 선택하세요');
+  if(loadedFace && loadedFileName===f.name+f.size) return 'UserTtfFont';
+  const buf=await f.arrayBuffer();
+  const ff=new FontFace('UserTtfFont', buf);
+  await ff.load();
+  if(loadedFace) document.fonts.delete(loadedFace);
+  document.fonts.add(ff);
+  loadedFace=ff; loadedFileName=f.name+f.size;
+  if(!$('ttfName').value){
+    $('ttfName').value=f.name.replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,18)||'custom';
+  }
+  return 'UserTtfFont';
+}
+
+async function previewTtf(){
+  try{
+    const fam=await ensureFontLoaded();
+    const sz=+$('ttfSize').value||18;
+    const role=$('ttfRole').value;
+    const cv=$('fontPrev'), ctx=cv.getContext('2d');
+    ctx.fillStyle='#0B0E14'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#FFFFFF'; ctx.textBaseline='middle';
+    ctx.font=`${sz}px "${fam}"`;
+    const sample = role==='clock'?'18:34':(role==='sec'?':59  4.3°':`2026년 12월 18일 금 · ${$('wxLocation').value||'서울특별시'}`);
+    ctx.fillText(sample, 14, cv.height/2);
+    $('convMsg').textContent='미리보기 완료';
+  }catch(e){toast(e.message,true);}
+}
+
+function buildVlwBuffer(fam, size, charset, tabularDigits=false){
+  const cps=[...new Set([...charset].map(c=>c.codePointAt(0)))].sort((a,b)=>a-b);
+  const pad=Math.ceil(size*1.8);
+  const cv=document.createElement('canvas');
+  cv.width=pad*2; cv.height=pad*2;
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  ctx.font=`${size}px "${fam}"`;
+  ctx.textBaseline='alphabetic';
+
+  let maxDigitAdv=0;
+  if(tabularDigits){
+    for(const d of '0123456789') maxDigitAdv=Math.max(maxDigitAdv, Math.round(ctx.measureText(d).width));
+  }
+
+  // Estimate font ascent/descent
+  const mRef=ctx.measureText('Hg한');
+  const ascent=Math.ceil(mRef.fontBoundingBoxAscent||mRef.actualBoundingBoxAscent||size*0.82);
+  const descent=Math.ceil(mRef.fontBoundingBoxDescent||mRef.actualBoundingBoxDescent||size*0.22);
+  const ox=Math.floor(pad/2), oy=Math.floor(pad*1.3);
+
+  const metrics=[], bitmaps=[];
+  let bmTotal=0;
+
+  for(const cp of cps){
+    const ch=String.fromCodePoint(cp);
+    const rawAdv=Math.max(1, Math.round(ctx.measureText(ch).width));
+    if(cp===32){
+      metrics.push([cp,0,0,Math.max(rawAdv,Math.round(size/3)),0,0,0]);
+      bitmaps.push(new Uint8Array(0));
+      continue;
+    }
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#fff';
+    ctx.fillText(ch, ox, oy);
+    const img=ctx.getImageData(0,0,cv.width,cv.height).data;
+    let minX=cv.width, maxX=-1, minY=cv.height, maxY=-1;
+    for(let y=0;y<cv.height;y++){
+      for(let x=0;x<cv.width;x++){
+        if(img[(y*cv.width+x)*4+3]>0){
+          if(x<minX)minX=x; if(x>maxX)maxX=x;
+          if(y<minY)minY=y; if(y>maxY)maxY=y;
+        }
+      }
+    }
+    if(maxX<minX){
+      metrics.push([cp,0,0,rawAdv,0,0,0]);
+      bitmaps.push(new Uint8Array(0));
+      continue;
+    }
+    const w=maxX-minX+1, h=maxY-minY+1;
+    const bm=new Uint8Array(w*h);
+    let idx=0;
+    for(let y=minY;y<=maxY;y++){
+      for(let x=minX;x<=maxX;x++){
+        bm[idx++]=img[(y*cv.width+x)*4+3];
+      }
+    }
+    let gdX=minX-ox;
+    const gdY=oy-minY;
+    let adv=Math.max(rawAdv,w);
+    if(tabularDigits && cp>=48 && cp<=57 && maxDigitAdv>=adv){
+      gdX+=Math.floor((maxDigitAdv-rawAdv)/2);
+      adv=maxDigitAdv;
+    }
+    metrics.push([cp,h,w,adv,gdY,gdX,0]);
+    bitmaps.push(bm);
+    bmTotal+=bm.length;
+  }
+
+  const out=new ArrayBuffer(24 + metrics.length*28 + bmTotal);
+  const dv=new DataView(out);
+  let p=0;
+  const wU32=v=>{dv.setUint32(p,v>>>0,false);p+=4;};
+  const wI32=v=>{dv.setInt32(p,v|0,false);p+=4;};
+  wU32(metrics.length); wU32(11); wU32(size); wU32(0); wU32(ascent); wU32(descent);
+  for(const m of metrics){wU32(m[0]);wU32(m[1]);wU32(m[2]);wU32(m[3]);wI32(m[4]);wI32(m[5]);wU32(0);}
+  const u8=new Uint8Array(out);
+  for(const bm of bitmaps){u8.set(bm,p);p+=bm.length;}
+  return u8;
+}
+
+async function convertAndUpload(){
+  const btn=$('btnConvUp'); btn.disabled=true;
+  try{
+    const fam=await ensureFontLoaded();
+    await previewTtf();
+    const role=$('ttfRole').value;
+    const sz=Math.max(12,Math.min(64,+$('ttfSize').value||18));
+    let rawName=($('ttfName').value||'custom').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,18)||'custom';
+    const fname=`${role}_${rawName}.vlw`;
+    let cs = role==='clock'?CLOCK_CHARS:(role==='sec'?SEC_CHARS:(UI_BASE+($('wxLocation').value||'')+($('ttfExtra').value||'')));
+    $('convMsg').textContent='VLW 변환 중...';
+    const vlw=buildVlwBuffer(fam, sz, cs, role!=='ui');
+    $('convMsg').textContent=`변환 완료 (${(vlw.length/1024).toFixed(1)} KB), 업로드 중...`;
+    const fd=new FormData();
+    fd.append('file', new Blob([vlw],{type:'application/octet-stream'}), fname);
+    const res=await fetch('/api/fonts/upload?name='+encodeURIComponent(fname),{method:'POST',body:fd});
+    const txt=await res.text();
+    if(!res.ok) throw new Error(txt);
+    $('convMsg').textContent=`업로드 성공: ${fname} (${(vlw.length/1024).toFixed(1)} KB)`;
+    toast('커스텀 폰트 업로드 완료!');
+    await loadAll();
+  }catch(e){$('convMsg').textContent='오류: '+e.message;toast(e.message,true);}
+  finally{btn.disabled=false;}
+}
+
+async function uploadRawVlw(){
+  const f=$('vlwFile').files[0];
+  if(!f){toast('.vlw 파일을 선택하세요',true);return;}
+  const fd=new FormData(); fd.append('file', f, f.name);
+  const res=await fetch('/api/fonts/upload?name='+encodeURIComponent(f.name),{method:'POST',body:fd});
+  if(!res.ok){toast('업로드 실패: '+(await res.text()),true);return;}
+  toast('폰트 업로드 완료!'); loadAll();
+}
+
+loadAll();
+setInterval(pollStatus, 5000);
+</script>
+</body>
+</html>
