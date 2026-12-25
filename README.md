@@ -1,10 +1,26 @@
+<p align="center">
+  <img src="docs/social_preview.png" alt="smalltv-ultra-kr-desk" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ttukttakttukttak/smalltv-ultra-kr-desk/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ttukttakttukttak/smalltv-ultra-kr-desk?color=38bdf8&label=Release" alt="Latest Release">
+  </a>
+  <a href="https://github.com/ttukttakttukttak/smalltv-ultra-kr-desk/actions/workflows/release.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ttukttakttukttak/smalltv-ultra-kr-desk/release.yml?label=Build" alt="Build Status">
+  </a>
+  <img src="https://img.shields.io/badge/ESP8266-SmallTV--Ultra-0f172a?logo=espressif&logoColor=38bdf8" alt="ESP8266 SmallTV-Ultra">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/ttukttakttukttak/smalltv-ultra-kr-desk?color=4ade80" alt="License">
+  </a>
+</p>
+
 # smalltv-ultra-kr-desk
 
 **GeekMagic SmallTV-Ultra (ESP8266 / ESP-12F, 240×240 ST7789 IPS)** 전용 비공식 한국어 커스텀 시계 & NAS 모니터 펌웨어입니다.  
 분해나 납땜 없이 **Wi-Fi OTA**만으로 설치할 수 있으며, 한국어 시계·기상청 날씨 대시보드와 실시간 **NAS / 서버 모니터링**을 함께 제공합니다.
 
-![테마 3종 미리보기](preview_themes.png)
-
+> [!IMPORTANT]
 > **지원 기기:** `SmallTV-Ultra` (ESP8266 기반, `http://<기기 IP>/v.json`에서 `"m": "SmallTV-Ultra"` 확인)  
 > ⚠️ ESP32-C2(SDC2) 신판이나 ESP32 기반 모델(Pro 등)에는 올리지 마세요.
 
@@ -16,6 +32,11 @@
 - **기상청 APIHub & Open-Meteo**: 국내 공식 초단기실황·단기예보(격자 자동 변환) 또는 API 키 없는 Open-Meteo, 웹 UI 한국 지역 검색
 - **브라우저 폰트 · 색상 커스텀**: `.ttf` / `.otf` / `.woff2`를 웹 UI에서 바로 `.vlw`로 변환·업로드, 프리셋 폰트 15종(`fonts_presets/`), 색상 프리셋 6종(밝은 배경 명암 자동 보정), 야간 저밝기·화면 회전·BGR/RGB 보정
 - **NAS / 서버 실시간 모니터링 (`MyHostinfo` 호환)**: UDP `4210`/`4211` 호환, 시놀로지 볼륨(`/volume1`~`/volume4`)·Docker·Proxmox 지원, `server/hostinfo_serial.py` 동봉
+
+<p align="center">
+  <img src="preview_themes.png" alt="테마 3종 미리보기"><br>
+  <sub>왼쪽부터 ① 오늘 날씨 시계 · ② 시간대별 4시간 예보 · ③ 미니멀 시계</sub>
+</p>
 
 ---
 
