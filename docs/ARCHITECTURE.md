@@ -20,12 +20,21 @@
 ## 2. 시스템 전체 아키텍처
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 18
+    wrappingWidth: 300
+  themeVariables:
+    fontFamily: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+    fontSize: "13px"
+---
 flowchart TD
-    Main["main.cpp (setup / loop)"] --> Config["config.cpp (/config.json)"]
-    Main --> Web["web_server.cpp (HTTP 80 / OTA / Web UI)"]
-    Main --> Weather["weather.cpp (KMA APIHub / Open-Meteo)"]
-    Main --> Nas["nas_monitor.cpp (UDP 4210 / 4211)"]
-    Main --> Display["display_ui.cpp (TFT_eSPI / LittleFS VLW)"]
+    Main["main.cpp<br/>(setup / loop)"] --> Config["config.cpp<br/>(/config.json)"]
+    Main --> Web["web_server.cpp<br/>(HTTP 80 / OTA / Web UI)"]
+    Main --> Weather["weather.cpp<br/>(KMA APIHub / Open-Meteo)"]
+    Main --> Nas["nas_monitor.cpp<br/>(UDP 4210 / 4211)"]
+    Main --> Display["display_ui.cpp<br/>(TFT_eSPI / LittleFS VLW)"]
 
     Config -.-> Weather
     Config -.-> Nas
@@ -35,7 +44,7 @@ flowchart TD
     Web -.-> Display
     Weather --> Display
     Nas --> Display
-    FS[("LittleFS 2MB (/config.json, /fonts/*.vlw)")] <--> Config
+    FS[("LittleFS 2MB<br/>(/config.json, /fonts/*.vlw)")] <--> Config
     FS <--> Display
     FS <--> Web
 ```
